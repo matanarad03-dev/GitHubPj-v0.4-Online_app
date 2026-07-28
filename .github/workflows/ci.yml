@@ -1,0 +1,78 @@
+name: Task Manager CI/CD  # Name of the GitHub Actions workflow
+
+on:  # Define when this workflow runs
+  push:  # Trigger on push events
+    branches: [main]  # Only run for pushes to the main branch
+
+jobs:  # Define the pipeline jobs
+  test:  # The test job validates the lightweight JSON version of the app
+    runs-on: self-hosted  # Run this job on this repo's self-hosted runner
+
+    steps:  # Steps executed for the test job
+      - name: Checkout code  # Get the repository source code for the workflow
+        uses: actions/checkout@v4  # Use the official checkout action
+
+      - name: Set up Python  # Prepare Python on the runner
+        uses: actions/setup-python@v5  # Use the official setup-python action
+        with:  # Configure the Python setup action
+          python-version: "3.11"  # Install Python 3.11 for the workflow
+
+      - name: Install dependencies  # Install Python packages required by the project
+        run: |  # Run a shell command
+          pip install -r requirements.txt  # Install everything listed in requirements.txt
+
+      - name: Run tests  # Execute the automated test suite
+        run: |  # Run a shell command
+          pytest tests/ -v  # Run pytest verbosely against the tests directory
+
+  build:  # The build job boots the JSON version and checks that it responds
+    runs-on: self-hosted  # Run this job on this repo's self-hosted runner
+    needs: test  # Only run this job after the test job succeeds
+
+    steps:  # Steps executed for the build job
+      - name: Checkout code  # Retrieve repository files again in this job
+        uses: actions/checkout@v4  # Use the official checkout action
+
+      - name: Set up Python  # Install Python environment for build validation
+        uses: actions/setup-python@v5  # Use the official setup-python action
+        with:  # Configure the Python setup action
+          python-version: "3.11"  # Install Python 3.11 for the workflow
+
+      - name: Install dependencies  # Install the same dependencies for build verification
+        run: |  # Run a shell command
+          pip install -r requirements.txt  # Install everything listed in requirements.txt
+
+      - name: Start server and health check  # Start the application and verify it responds
+        run: |  # Run a shell command
+          uvicorn app.main:app --host 0.0.0.0 --port 8001 &  # Launch the JSON version in the background on port 8001
+          sleep 3  # Wait for the server to finish starting
+          curl -f http://localhost:8001/health  # Fail the job if the health check does not return success
+
+  deploy:  # The deploy job ships the MySQL version to the VM and restarts the service
+    runs-on: self-hosted  # Run this job on this repo's self-hosted runner living on the target VM
+    needs: build  # Only deploy after the build job passes
+
+    env:  # Environment variables injected into this job's steps
+      DB_HOST: ${{ secrets.DB_HOST }}  # Database host secret injected into the job
+      DB_USER: ${{ secrets.DB_USER }}  # Database username secret
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}  # Database password secret
+      DB_NAME: ${{ secrets.DB_NAME }}  # Database name secret
+
+    steps:  # Steps executed for the deploy job
+      - name: Checkout code  # Access repository files for deployment
+        uses: actions/checkout@v4  # Use the official checkout action
+
+      - name: Install dependencies  # Create a virtual environment and install Python requirements
+        run: |  # Run a shell command
+          python3 -m venv venv  # Create an isolated virtual environment
+          source venv/bin/activate  # Activate the virtual environment
+          pip install -r requirements.txt  # Install everything listed in requirements.txt
+
+      - name: Restart service  # Restart the deployed application service on the target host
+        run: |  # Run a shell command
+          sudo /bin/systemctl restart task-manager  # Restart the systemd service that runs the MySQL version
+
+      - name: Health check via Nginx  # Confirm the deployed service is reachable through Nginx
+        run: |  # Run a shell command
+          sleep 3  # Wait for the service to finish restarting
+          curl -f http://localhost/task-manager/health  # Fail the job if the health check does not succeed through Nginx
