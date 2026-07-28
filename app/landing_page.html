@@ -1,0 +1,54 @@
+<!DOCTYPE html> <!-- Declare this document as HTML5 -->
+<html lang="en"> <!-- Root element of the page, language set to English -->
+<head> <!-- Begin the document head containing metadata -->
+    <meta charset="UTF-8"> <!-- Use UTF-8 character encoding -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Make the page responsive on mobile devices -->
+    <title>Task Manager</title> <!-- Set the browser tab title -->
+    <style> <!-- Begin the embedded page stylesheet -->
+        body {
+            font-family: Arial, sans-serif; /* Use a clean sans-serif font */
+            background: #f4f7fb; /* Light gray-blue page background */
+            color: #1f2937; /* Dark gray default text color */
+            margin: 0; /* Remove the default body margin */
+            padding: 40px; /* Add breathing room around the content */
+        }
+        .card {
+            background: white; /* White card background */
+            max-width: 700px; /* Limit the card width for readability */
+            margin: 0 auto; /* Center the card horizontally */
+            padding: 30px; /* Inner spacing inside the card */
+            border-radius: 16px; /* Rounded corners for a modern look */
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08); /* Soft shadow lifting the card off the background */
+        }
+        h1 { color: #16a34a; } /* Green heading color used for the task manager brand */
+        .button {
+            display: inline-block; /* Allow padding and margin on the inline link */
+            margin-top: 16px; /* Space above the button */
+            padding: 12px 18px; /* Comfortable click area */
+            background: #16a34a; /* Green button background matching the heading */
+            color: white; /* White button text */
+            border-radius: 8px; /* Rounded button corners */
+            text-decoration: none; /* Remove the default link underline */
+            font-weight: bold; /* Emphasize the button label */
+        }
+        .button:hover {
+            background: #15803d; /* Darker green on hover for visual feedback */
+        }
+        ul { line-height: 1.8; } /* Add vertical spacing between list items */
+        a { color: #16a34a; text-decoration: none; } /* Green links with no underline by default */
+        a:hover { text-decoration: underline; } /* Underline links on hover for affordance */
+    </style> <!-- End the embedded page stylesheet -->
+</head>
+<body> <!-- Begin the visible page body -->
+    <div class="card"> <!-- Central content card -->
+        <h1>Task Manager</h1> <!-- Main page heading -->
+        <p>Welcome to your task management application.</p> <!-- Short welcome message -->
+        <a class="button" href="tasks">Show Tasks List</a> <!-- Relative link works both directly and behind a reverse proxy path -->
+        <p>Useful endpoints:</p> <!-- Introduce the endpoint list -->
+        <ul> <!-- List of useful endpoints -->
+            <li><a href="tasks">tasks</a></li> <!-- Link to the tasks collection endpoint -->
+            <li><a href="health">health</a></li> <!-- Link to the health check endpoint -->
+        </ul>
+    </div>
+</body>
+</html>

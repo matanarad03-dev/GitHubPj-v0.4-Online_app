@@ -1,0 +1,30 @@
+# Section describing unit metadata and ordering
+[Unit]
+# Human readable description shown in systemctl status
+Description=Task Manager FastAPI
+# Start only after networking and MySQL are available
+After=network.target mysql.service
+
+# Section describing how to run the service
+[Service]
+# Run the process as the ubuntu user
+User=ubuntu
+# Directory the service runs from on the VM, replace <repo-name> with the actual folder name
+WorkingDirectory=/home/ubuntu/<repo-name>/task-manager-project
+# MySQL host used by the application
+Environment="DB_HOST=localhost"
+# MySQL user used by the application
+Environment="DB_USER=task_user"
+# MySQL password used by the application
+Environment="DB_PASSWORD=your_password"
+# MySQL schema used by the application
+Environment="DB_NAME=task_manager"
+# Command that starts the MySQL-backed app on port 8001
+ExecStart=/usr/bin/python3 -m uvicorn app.main_v2_mysql:app --host 0.0.0.0 --port 8001
+# Restart the service automatically if it crashes
+Restart=always
+
+# Section describing how the service integrates with systemd targets
+[Install]
+# Enable the service to start during normal multi-user boot
+WantedBy=multi-user.target

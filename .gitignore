@@ -1,0 +1,15 @@
+# Ignore Python bytecode cache directories
+__pycache__/
+
+# Ignore compiled Python files
+*.pyc
+
+# Ignore local virtual environment directories
+venv/
+.venv/
+
+# Ignore the pytest cache directory
+.pytest_cache/
+
+# Ignore local environment variable files
+.env

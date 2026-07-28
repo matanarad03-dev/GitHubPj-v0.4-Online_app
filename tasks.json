@@ -1,0 +1,9 @@
+[
+  {
+    "id": 1,
+    "title": "Set up project",
+    "description": "Create the initial task manager repository",
+    "status": "done",
+    "priority": "high"
+  }
+]
